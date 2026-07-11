@@ -11,10 +11,28 @@ const searchMessage = document.getElementById("search-message");
 const registerMessage = document.getElementById("register-message");
 const loginMessage = document.getElementById("login-message");
 
+const searchActions = document.getElementById("search-actions");
+const savePlaylistBtn = document.getElementById("save-playlist-btn");
+const savePlaylistMessage = document.getElementById("save-playlist-message");
+const myPlaylistsMessage = document.getElementById("my-playlists-message");
+const myPlaylistsList = document.getElementById("my-playlists-list");
+const viewPlaylistsForm = document.getElementById("view-playlists-form");
+const viewPlaylistsUsername = document.getElementById("view-playlists-username");
+const viewPlaylistsMessage = document.getElementById("view-playlists-message");
+const otherPlaylistsList = document.getElementById("other-playlists-list");
+const refreshRecommendationsBtn = document.getElementById("refresh-recommendations-btn");
+const recommendationsMessage = document.getElementById("recommendations-message");
+const recommendationsList = document.getElementById("recommendations-list");
+
+let currentGenre = null;
+let lastViewedUsername = null;
+
 function showApp(username) {
   authSection.classList.add("hidden");
   appSection.classList.remove("hidden");
   userStatus.textContent = `Connecté en tant que ${username}`;
+  loadMyPlaylists();
+  loadReceivedRecommendations();
 }
 
 function showAuth() {
@@ -24,6 +42,131 @@ function showAuth() {
 
 function getToken() {
   return localStorage.getItem("token");
+}
+
+// Wrapper autour de fetch() qui ajoute automatiquement le token JWT
+// (évite de le répéter dans chaque appel vers une route protégée).
+function authFetch(url, options = {}) {
+  return fetch(url, {
+    ...options,
+    headers: {
+      ...(options.headers || {}),
+      Authorization: `Bearer ${getToken()}`,
+    },
+  });
+}
+
+// Construit une carte de playlist avec ses morceaux. `options.showLike` affiche
+// un bouton like/unlike (playlists d'un autre utilisateur), `options.showRemove`
+// affiche un bouton pour retirer un morceau (ses propres playlists).
+function renderPlaylists(container, playlists, options) {
+  container.innerHTML = "";
+
+  if (playlists.length === 0) {
+    container.innerHTML = '<p class="message">Aucune playlist.</p>';
+    return;
+  }
+
+  playlists.forEach((playlist) => {
+    const card = document.createElement("div");
+    card.className = "playlist-card";
+
+    const title = document.createElement("h3");
+    title.textContent = playlist.genre ? `${playlist.name} · ${playlist.genre}` : playlist.name;
+    card.appendChild(title);
+
+    const ul = document.createElement("ul");
+
+    playlist.tracks.forEach((track) => {
+      const li = document.createElement("li");
+
+      const info = document.createElement("span");
+      info.innerHTML = `<a href="${track.url}" target="_blank" rel="noopener">${track.name}</a> — ${track.artist}`;
+      li.appendChild(info);
+
+      const actions = document.createElement("div");
+      actions.className = "track-actions";
+
+      if (options.showLike) {
+        const likeBtn = document.createElement("button");
+        likeBtn.type = "button";
+        likeBtn.className = "like-btn" + (track.likedByMe ? " liked" : "");
+        likeBtn.textContent = `${track.likedByMe ? "Liké" : "Liker"} (${track.likesCount})`;
+        likeBtn.addEventListener("click", () => options.onToggleLike(playlist, track));
+        actions.appendChild(likeBtn);
+      }
+
+      if (options.showRemove) {
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "remove-btn";
+        removeBtn.textContent = "Retirer";
+        removeBtn.addEventListener("click", () => options.onRemove(playlist, track));
+        actions.appendChild(removeBtn);
+      }
+
+      li.appendChild(actions);
+      ul.appendChild(li);
+    });
+
+    card.appendChild(ul);
+    container.appendChild(card);
+  });
+}
+
+// Récupère et affiche les playlists de l'utilisateur connecté, avec un
+// bouton "Retirer" par morceau (on ne peut modifier que ses propres playlists).
+async function loadMyPlaylists() {
+  try {
+    const response = await authFetch("/playlists");
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Erreur lors du chargement des playlists.");
+    }
+
+    myPlaylistsMessage.textContent = "";
+    renderPlaylists(myPlaylistsList, data, {
+      showRemove: true,
+      onRemove: async (playlist, track) => {
+        await authFetch(`/playlists/${playlist.id}/tracks/${track.id}`, { method: "DELETE" });
+        loadMyPlaylists();
+      },
+    });
+  } catch (err) {
+    myPlaylistsMessage.textContent = err.message;
+    myPlaylistsMessage.className = "message error";
+  }
+}
+
+// Récupère et affiche le fil des recommandations reçues par l'utilisateur
+// connecté (morceaux envoyés par d'autres utilisateurs via leur username).
+async function loadReceivedRecommendations() {
+  try {
+    const response = await authFetch("/recommendations/received");
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Erreur lors du chargement des recommandations.");
+    }
+
+    recommendationsMessage.textContent = "";
+    recommendationsList.innerHTML = "";
+
+    if (data.length === 0) {
+      recommendationsMessage.textContent = "Aucune recommandation reçue pour l'instant.";
+      return;
+    }
+
+    data.forEach((rec) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<a href="${rec.url}" target="_blank" rel="noopener">${rec.name}</a> — ${rec.artist} <span class="listeners">envoyé par ${rec.fromUsername}</span>`;
+      recommendationsList.appendChild(li);
+    });
+  } catch (err) {
+    recommendationsMessage.textContent = err.message;
+    recommendationsMessage.className = "message error";
+  }
 }
 
 registerForm.addEventListener("submit", async (e) => {
@@ -89,6 +232,12 @@ logoutBtn.addEventListener("click", () => {
   localStorage.removeItem("token");
   localStorage.removeItem("username");
   resultsList.innerHTML = "";
+  myPlaylistsList.innerHTML = "";
+  otherPlaylistsList.innerHTML = "";
+  recommendationsList.innerHTML = "";
+  searchActions.classList.add("hidden");
+  currentGenre = null;
+  lastViewedUsername = null;
   showAuth();
 });
 
@@ -96,15 +245,13 @@ searchForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   searchMessage.textContent = "";
   resultsList.innerHTML = "";
+  searchActions.classList.add("hidden");
+  savePlaylistMessage.textContent = "";
 
   const genre = genreSelect.value;
-  const token = getToken();
 
   try {
-    const response = await fetch(`/music/search?genre=${encodeURIComponent(genre)}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-
+    const response = await authFetch(`/music/search?genre=${encodeURIComponent(genre)}`);
     const data = await response.json();
 
     if (!response.ok) {
@@ -116,10 +263,56 @@ searchForm.addEventListener("submit", async (e) => {
       return;
     }
 
+    currentGenre = genre;
+    searchActions.classList.remove("hidden");
+
     data.forEach((track) => {
       const li = document.createElement("li");
       const listenersText = track.listeners ? `<span class="listeners">${track.listeners} auditeurs</span>` : "";
       li.innerHTML = `<a href="${track.url}" target="_blank" rel="noopener">${track.name}</a> — ${track.artist} ${listenersText}`;
+
+      // Petit formulaire "Recommander" attaché à chaque résultat de recherche,
+      // pour envoyer ce morceau précis à n'importe quel username existant.
+      const recommendForm = document.createElement("form");
+      recommendForm.className = "recommend-form";
+      recommendForm.innerHTML = `
+        <input type="text" placeholder="Nom d'utilisateur" required />
+        <button type="submit">Recommander</button>
+        <span class="message"></span>
+      `;
+      recommendForm.addEventListener("submit", async (recEvent) => {
+        recEvent.preventDefault();
+        const usernameInput = recommendForm.querySelector("input");
+        const recMessage = recommendForm.querySelector(".message");
+        recMessage.textContent = "";
+
+        try {
+          const recResponse = await authFetch("/recommendations", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              toUsername: usernameInput.value,
+              name: track.name,
+              artist: track.artist,
+              url: track.url,
+            }),
+          });
+          const recData = await recResponse.json();
+
+          if (!recResponse.ok) {
+            throw new Error(recData.message || "Erreur lors de l'envoi.");
+          }
+
+          recMessage.textContent = "Envoyé !";
+          recMessage.className = "message success";
+          usernameInput.value = "";
+        } catch (err) {
+          recMessage.textContent = err.message;
+          recMessage.className = "message error";
+        }
+      });
+
+      li.appendChild(recommendForm);
       resultsList.appendChild(li);
     });
   } catch (err) {
@@ -127,6 +320,70 @@ searchForm.addEventListener("submit", async (e) => {
     searchMessage.className = "message error";
   }
 });
+
+// Sauvegarde la dernière recherche affichée comme nouvelle playlist
+// (currentGenre est mémorisé lors du dernier submit de searchForm).
+savePlaylistBtn.addEventListener("click", async () => {
+  savePlaylistMessage.textContent = "";
+
+  try {
+    const response = await authFetch("/playlists", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ genre: currentGenre }),
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Erreur lors de la création de la playlist.");
+    }
+
+    savePlaylistMessage.textContent = "Playlist enregistrée.";
+    savePlaylistMessage.className = "message success";
+    loadMyPlaylists();
+  } catch (err) {
+    savePlaylistMessage.textContent = err.message;
+    savePlaylistMessage.className = "message error";
+  }
+});
+
+// Récupère et affiche les playlists d'un autre utilisateur (par username),
+// avec un bouton like/unlike par morceau. Rappelée après chaque like/unlike
+// pour rafraîchir le compteur et l'état "likedByMe".
+async function loadOtherPlaylists(username) {
+  viewPlaylistsMessage.textContent = "";
+  otherPlaylistsList.innerHTML = "";
+
+  try {
+    const response = await authFetch(`/playlists/user/${encodeURIComponent(username)}`);
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Erreur lors du chargement des playlists.");
+    }
+
+    lastViewedUsername = username;
+
+    renderPlaylists(otherPlaylistsList, data, {
+      showLike: true,
+      onToggleLike: async (playlist, track) => {
+        const method = track.likedByMe ? "DELETE" : "POST";
+        await authFetch(`/playlists/${playlist.id}/tracks/${track.id}/like`, { method });
+        loadOtherPlaylists(lastViewedUsername);
+      },
+    });
+  } catch (err) {
+    viewPlaylistsMessage.textContent = err.message;
+    viewPlaylistsMessage.className = "message error";
+  }
+}
+
+viewPlaylistsForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  loadOtherPlaylists(viewPlaylistsUsername.value);
+});
+
+refreshRecommendationsBtn.addEventListener("click", loadReceivedRecommendations);
 
 const existingToken = getToken();
 const existingUsername = localStorage.getItem("username");

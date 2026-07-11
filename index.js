@@ -4,6 +4,8 @@ const config = require("./config");
 
 const usersRouter = require("./routes/users");
 const musicRouter = require("./routes/music");
+const playlistsRouter = require("./routes/playlists");
+const recommendationsRouter = require("./routes/recommendations");
 
 const app = express();
 
@@ -22,6 +24,10 @@ app.use(express.urlencoded({ extended: true }));
 app.use("/users", usersRouter);
 // API : recherche de morceaux par genre (nécessite un token JWT)
 app.use("/music", musicRouter);
+// API : playlists (création depuis une recherche, ajout/suppression manuelle, likes)
+app.use("/playlists", playlistsRouter);
+// API : recommandations de morceaux envoyées entre utilisateurs
+app.use("/recommendations", recommendationsRouter);
 
 // Sert le frontend statique (public/index.html, css, js)
 app.use(express.static("public"));

@@ -8,7 +8,9 @@
 </head>
 <body>
   <header>
-    <h1>🎵 Music Recommender</h1>
+    <div class="header-inner">
+      <h1>Music Recommender</h1>
+    </div>
   </header>
 
   <main>
@@ -53,7 +55,38 @@
       </form>
 
       <p class="message" id="search-message"></p>
+
+      <div class="search-actions hidden" id="search-actions">
+        <button id="save-playlist-btn" type="button">Enregistrer comme playlist</button>
+        <p class="message" id="save-playlist-message"></p>
+      </div>
+
       <ul id="results-list"></ul>
+
+      <hr />
+
+      <h2>Mes playlists</h2>
+      <p class="message" id="my-playlists-message"></p>
+      <div id="my-playlists-list" class="playlists-list"></div>
+
+      <hr />
+
+      <h2>Voir les playlists d'un utilisateur</h2>
+      <form id="view-playlists-form">
+        <input type="text" id="view-playlists-username" placeholder="Nom d'utilisateur" required />
+        <button type="submit">Voir</button>
+      </form>
+      <p class="message" id="view-playlists-message"></p>
+      <div id="other-playlists-list" class="playlists-list"></div>
+
+      <hr />
+
+      <div class="section-header">
+        <h2>Recommandations reçues</h2>
+        <button id="refresh-recommendations-btn" type="button">Actualiser</button>
+      </div>
+      <p class="message" id="recommendations-message"></p>
+      <ul id="recommendations-list"></ul>
     </section>
   </main>
 

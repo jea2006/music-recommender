@@ -1,25 +1,84 @@
+/* Direction artistique : Swiss design / constructivisme — typographie grasse,
+   grille stricte, angles droits, palette noir / blanc / rouge. */
+
+:root {
+  --color-bg: #f5f5f2;
+  --color-surface: #ffffff;
+  --color-ink: #111111;
+  --color-accent: #d81f0e;
+  --color-success: #1a7a1a;
+  --color-muted: #6b6b6b;
+  --color-line: #d8d8d3;
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
-  background: #f4f4f4;
-  color: #222;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-ink);
   margin: 0;
+  line-height: 1.45;
 }
 
 header {
-  background: #222;
+  background: var(--color-ink);
   color: #fff;
-  padding: 1rem;
-  text-align: center;
+  border-bottom: 6px solid var(--color-accent);
+}
+
+.header-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1.75rem 1rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+h1::before {
+  content: "";
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--color-accent);
 }
 
 main {
-  max-width: 700px;
-  margin: 2rem auto;
-  padding: 0 1rem;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2.5rem 1rem 4rem;
+  counter-reset: section;
+}
+
+h2 {
+  counter-increment: section;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0 0 1.25rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 3px solid var(--color-ink);
+  font-size: 1rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+h2::before {
+  content: "0" counter(section);
+  color: var(--color-accent);
+  font-weight: 800;
 }
 
 .hidden {
@@ -28,45 +87,51 @@ main {
 
 .auth-forms {
   display: flex;
-  gap: 1rem;
+  gap: 1.5rem;
   flex-wrap: wrap;
 }
 
 .auth-form {
   flex: 1;
   min-width: 250px;
-  background: #fff;
+  background: var(--color-surface);
+  border: 2px solid var(--color-ink);
   padding: 1.5rem;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 
-.auth-form h2 {
-  margin: 0 0 0.5rem;
-  font-size: 1.2rem;
-}
-
 input,
 select,
 button {
-  padding: 0.6rem;
+  padding: 0.65rem 0.85rem;
   font-size: 1rem;
-  border-radius: 4px;
-  border: 1px solid #ccc;
+  font-family: inherit;
+  border-radius: 0;
+  border: 2px solid var(--color-ink);
+  background: #fff;
+  color: var(--color-ink);
+}
+
+input::placeholder {
+  color: var(--color-muted);
 }
 
 button {
-  background: #333;
+  background: var(--color-ink);
   color: #fff;
-  border: none;
+  border: 2px solid var(--color-ink);
   cursor: pointer;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 button:hover {
-  background: #555;
+  background: var(--color-accent);
+  border-color: var(--color-accent);
 }
 
 .message {
@@ -76,18 +141,28 @@ button:hover {
 }
 
 .message.error {
-  color: #c0392b;
+  color: var(--color-accent);
+  font-weight: 600;
 }
 
 .message.success {
-  color: #27ae60;
+  color: var(--color-success);
+  font-weight: 600;
 }
 
 .user-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+#user-status {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  color: var(--color-muted);
 }
 
 #search-form {
@@ -100,33 +175,162 @@ button:hover {
   flex: 1;
 }
 
-#results-list {
+#results-list,
+#recommendations-list {
   list-style: none;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  margin: 0;
 }
 
-#results-list li {
-  background: #fff;
-  padding: 0.75rem 1rem;
-  border-radius: 6px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+#results-list li,
+#recommendations-list li {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--color-line);
 }
 
-#results-list a {
-  font-weight: bold;
-  color: #222;
+#results-list a,
+#recommendations-list a {
+  font-weight: 700;
+  color: var(--color-ink);
   text-decoration: none;
+  border-bottom: 2px solid transparent;
 }
 
-#results-list a:hover {
-  text-decoration: underline;
+#results-list a:hover,
+#recommendations-list a:hover {
+  border-color: var(--color-accent);
 }
 
 .listeners {
   float: right;
-  color: #777;
-  font-size: 0.85rem;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+hr {
+  border: none;
+  border-top: 2px solid var(--color-ink);
+  margin: 3rem 0;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.section-header h2 {
+  flex: 1;
+}
+
+.search-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+#view-playlists-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+#view-playlists-form input {
+  flex: 1;
+}
+
+.playlists-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.playlist-card {
+  background: var(--color-surface);
+  border: 2px solid var(--color-ink);
+  padding: 1.25rem 1.5rem;
+}
+
+.playlist-card h3 {
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.playlist-card ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.playlist-card li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--color-line);
+  flex-wrap: wrap;
+}
+
+.playlist-card li:last-child {
+  border-bottom: none;
+}
+
+.track-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.track-actions button {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.75rem;
+}
+
+.like-btn {
+  background: #fff;
+  color: var(--color-ink);
+}
+
+.like-btn.liked {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
+}
+
+.remove-btn {
+  background: #fff;
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.remove-btn:hover {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.recommend-form {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.recommend-form input {
+  padding: 0.35rem 0.5rem;
+  font-size: 0.8rem;
+  width: 140px;
+}
+
+.recommend-form button {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.75rem;
 }
