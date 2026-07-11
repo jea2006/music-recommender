@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Music Recommender</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header>
+    <h1>🎵 Music Recommender</h1>
+  </header>
+
+  <main>
+    <section id="auth-section">
+      <div class="auth-forms">
+        <form id="register-form" class="auth-form">
+          <h2>Inscription</h2>
+          <input type="text" id="register-username" placeholder="Nom d'utilisateur" required />
+          <input type="password" id="register-password" placeholder="Mot de passe" required />
+          <button type="submit">S'inscrire</button>
+          <p class="message" id="register-message"></p>
+        </form>
+
+        <form id="login-form" class="auth-form">
+          <h2>Connexion</h2>
+          <input type="text" id="login-username" placeholder="Nom d'utilisateur" required />
+          <input type="password" id="login-password" placeholder="Mot de passe" required />
+          <button type="submit">Se connecter</button>
+          <p class="message" id="login-message"></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="app-section" class="hidden">
+      <div class="user-bar">
+        <span id="user-status"></span>
+        <button id="logout-btn">Déconnexion</button>
+      </div>
+
+      <h2>Choisis un genre musical</h2>
+      <form id="search-form">
+        <select id="genre-select">
+          <option value="rock">Rock</option>
+          <option value="jazz">Jazz</option>
+          <option value="pop">Pop</option>
+          <option value="hip-hop">Hip-hop</option>
+          <option value="electronic">Electronic</option>
+          <option value="classical">Classical</option>
+          <option value="reggae">Reggae</option>
+        </select>
+        <button type="submit">Rechercher</button>
+      </form>
+
+      <p class="message" id="search-message"></p>
+      <ul id="results-list"></ul>
+    </section>
+  </main>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
