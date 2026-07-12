@@ -22,8 +22,8 @@ async function sendRecommendation(fromUserId, toUsername, track) {
   const toUserId = await findUserIdByUsername(toUsername);
 
   await db.query(
-    "INSERT INTO recommendations (from_user_id, to_user_id, name, artist, url) VALUES (?, ?, ?, ?, ?)",
-    [fromUserId, toUserId, track.name, track.artist || null, track.url || null]
+    "INSERT INTO recommendations (from_user_id, to_user_id, name, artist, url, image) VALUES (?, ?, ?, ?, ?, ?)",
+    [fromUserId, toUserId, track.name, track.artist || null, track.url || null, track.image || null]
   );
 }
 
@@ -32,7 +32,7 @@ async function sendRecommendation(fromUserId, toUsername, track) {
 async function listReceived(userId) {
   return helper.emptyOrRows(
     await db.query(
-      `SELECT r.id, r.name, r.artist, r.url, r.created_at, u.username AS fromUsername
+      `SELECT r.id, r.name, r.artist, r.url, r.image, r.created_at, u.username AS fromUsername
        FROM recommendations r
        JOIN users u ON u.id = r.from_user_id
        WHERE r.to_user_id = ?

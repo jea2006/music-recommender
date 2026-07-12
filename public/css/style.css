@@ -401,7 +401,7 @@ button {
   margin: 0;
 }
 
-/* ---------- Listes de morceaux ---------- */
+/* ---------- Listes de morceaux (recommandations reçues) ---------- */
 
 .track-list {
   list-style: none;
@@ -413,10 +413,14 @@ button {
 }
 
 .track-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  padding: 0.9rem 1.1rem;
+  padding: 0.7rem 1.1rem;
   box-shadow: var(--shadow-card);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
@@ -426,20 +430,119 @@ button {
   box-shadow: var(--shadow-soft);
 }
 
-.track-list a {
+.listeners {
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+/* Groupe vignette + titre/artiste, réutilisé dans les listes et les playlists */
+.track-row-main {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.track-row-main a {
   font-weight: 700;
   color: var(--color-ink);
   text-decoration: none;
 }
 
-.track-list a:hover {
+.track-row-main a:hover {
   color: var(--color-primary);
 }
 
-.listeners {
-  float: right;
+/* ---------- Vignettes de morceaux (pochette Last.fm ou dégradé généré) ---------- */
+
+.track-thumb-sm,
+.track-thumb-lg {
+  object-fit: cover;
+  background: var(--color-bg);
+}
+
+.track-thumb-sm {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.track-thumb-lg {
+  width: 100%;
+  aspect-ratio: 1;
+  display: block;
+}
+
+.track-thumb-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.track-thumb-fallback.track-thumb-sm {
+  font-size: 1rem;
+}
+
+/* ---------- Grille "bento" des résultats de recherche ---------- */
+
+.track-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.track-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.track-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-soft);
+}
+
+.track-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.9rem 1rem 0.4rem;
+}
+
+.track-card-body a {
+  font-weight: 700;
+  color: var(--color-ink);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.track-card-body a:hover {
+  color: var(--color-primary);
+}
+
+.track-artist {
   color: var(--color-muted);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
+}
+
+.track-card .listeners {
+  font-size: 0.72rem;
+}
+
+.track-card .recommend-form {
+  padding: 0 1rem 1rem;
 }
 
 /* ---------- Playlists ---------- */
@@ -500,16 +603,35 @@ button {
   font-size: 0.78rem;
 }
 
-.like-btn {
+.like-heart-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
   background: #fff;
-  color: var(--color-ink);
+  color: var(--color-muted);
   border: 1.5px solid var(--color-border);
+  border-radius: 999px;
 }
 
-.like-btn.liked {
-  background: var(--gradient-brand);
+.like-heart-btn .heart-icon {
+  font-size: 1rem;
+  line-height: 1;
+  color: #d1d5db;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.like-heart-btn.liked {
   border-color: transparent;
-  color: #fff;
+  background: rgba(236, 72, 153, 0.1);
+  color: #ec4899;
+}
+
+.like-heart-btn.liked .heart-icon {
+  color: #ec4899;
+}
+
+.like-heart-btn:active .heart-icon {
+  transform: scale(1.25);
 }
 
 .remove-btn {
@@ -540,6 +662,54 @@ button {
 .recommend-form button {
   padding: 0.4rem 0.8rem;
   font-size: 0.78rem;
+}
+
+/* ---------- Annuaire d'utilisateurs (onglet Découvrir) ---------- */
+
+.users-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.user-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1rem 0.75rem;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+}
+
+.user-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-soft);
+}
+
+.user-card-avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--gradient-brand);
+  color: #fff;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.user-card-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- Compte ---------- */

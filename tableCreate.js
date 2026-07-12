@@ -38,6 +38,7 @@ const tables = [
         artist VARCHAR(255),
         url VARCHAR(500),
         listeners INT,
+        image VARCHAR(500),
         added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (playlist_id) REFERENCES playlists(id) ON DELETE CASCADE
       )
@@ -67,6 +68,7 @@ const tables = [
         name VARCHAR(255) NOT NULL,
         artist VARCHAR(255),
         url VARCHAR(500),
+        image VARCHAR(500),
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (from_user_id) REFERENCES users(id) ON DELETE CASCADE,
         FOREIGN KEY (to_user_id) REFERENCES users(id) ON DELETE CASCADE

@@ -38,12 +38,13 @@ router.get("/user/:username", helper.verifyToken, async (req, res, next) => {
 // Ajoute manuellement un morceau à une de ses propres playlists.
 router.post("/:id/tracks", helper.verifyToken, async (req, res, next) => {
   try {
-    const { name, artist, url, listeners } = req.body;
+    const { name, artist, url, listeners, image } = req.body;
     const playlists = await playlistsService.addTrackToPlaylist(req.user.id, req.params.id, {
       name,
       artist,
       url,
       listeners,
+      image,
     });
     res.json(playlists[0]);
   } catch (err) {

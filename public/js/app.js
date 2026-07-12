@@ -19,6 +19,7 @@ const viewPlaylistsForm = document.getElementById("view-playlists-form");
 const viewPlaylistsUsername = document.getElementById("view-playlists-username");
 const viewPlaylistsMessage = document.getElementById("view-playlists-message");
 const otherPlaylistsList = document.getElementById("other-playlists-list");
+const allUsersList = document.getElementById("all-users-list");
 const refreshRecommendationsBtn = document.getElementById("refresh-recommendations-btn");
 const recommendationsMessage = document.getElementById("recommendations-message");
 const recommendationsList = document.getElementById("recommendations-list");
@@ -91,6 +92,64 @@ function showApp(username) {
   showTab("search");
   loadMyPlaylists();
   loadReceivedRecommendations();
+  loadAllUsers();
+}
+
+// Dérive une teinte stable à partir d'un texte, pour générer un dégradé
+// unique par morceau quand aucune pochette Last.fm n'est disponible.
+function hashHue(text) {
+  let hash = 0;
+  for (let i = 0; i < text.length; i++) {
+    hash = (hash * 31 + text.charCodeAt(i)) % 360;
+  }
+  return hash;
+}
+
+// Vignette d'un morceau : la pochette Last.fm si disponible, sinon un carré
+// à dégradé généré à partir du nom du morceau (jamais de case vide).
+// size: "sm" (ligne de playlist/recommandation) ou "lg" (grille de recherche).
+function trackThumbHTML(track, size = "lg") {
+  const sizeClass = size === "sm" ? "track-thumb-sm" : "track-thumb-lg";
+
+  if (track.image) {
+    return `<img src="${track.image}" alt="" class="${sizeClass}" loading="lazy" />`;
+  }
+
+  const hue = hashHue(track.name || "");
+  const gradient = `linear-gradient(135deg, hsl(${hue}, 70%, 60%), hsl(${(hue + 45) % 360}, 70%, 50%))`;
+  return `<div class="track-thumb-fallback ${sizeClass}" style="background: ${gradient};">🎵</div>`;
+}
+
+// Récupère et affiche l'annuaire des autres utilisateurs (onglet Découvrir),
+// pour parcourir la plateforme sans connaître un pseudo à l'avance.
+async function loadAllUsers() {
+  try {
+    const response = await authFetch("/users");
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Erreur lors du chargement des utilisateurs.");
+    }
+
+    allUsersList.innerHTML = "";
+
+    data.forEach((username) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "user-card";
+      card.innerHTML = `
+        <span class="user-card-avatar">${username.charAt(0).toUpperCase()}</span>
+        <span class="user-card-name">${username}</span>
+      `;
+      card.addEventListener("click", () => {
+        viewPlaylistsUsername.value = username;
+        loadOtherPlaylists(username);
+      });
+      allUsersList.appendChild(card);
+    });
+  } catch (err) {
+    allUsersList.innerHTML = `<p class="message error">${err.message}</p>`;
+  }
 }
 
 // Construit une carte de playlist avec ses morceaux. `options.showLike` affiche
@@ -117,9 +176,13 @@ function renderPlaylists(container, playlists, options) {
     playlist.tracks.forEach((track) => {
       const li = document.createElement("li");
 
-      const info = document.createElement("span");
-      info.innerHTML = `<a href="${track.url}" target="_blank" rel="noopener">${track.name}</a> — ${track.artist}`;
-      li.appendChild(info);
+      const main = document.createElement("div");
+      main.className = "track-row-main";
+      main.innerHTML = `
+        ${trackThumbHTML(track, "sm")}
+        <span><a href="${track.url}" target="_blank" rel="noopener">${track.name}</a> — ${track.artist}</span>
+      `;
+      li.appendChild(main);
 
       const actions = document.createElement("div");
       actions.className = "track-actions";
@@ -127,8 +190,8 @@ function renderPlaylists(container, playlists, options) {
       if (options.showLike) {
         const likeBtn = document.createElement("button");
         likeBtn.type = "button";
-        likeBtn.className = "like-btn" + (track.likedByMe ? " liked" : "");
-        likeBtn.textContent = `${track.likedByMe ? "Liké" : "Liker"} (${track.likesCount})`;
+        likeBtn.className = "like-heart-btn" + (track.likedByMe ? " liked" : "");
+        likeBtn.innerHTML = `<span class="heart-icon">♥</span><span>${track.likesCount}</span>`;
         likeBtn.addEventListener("click", () => options.onToggleLike(playlist, track));
         actions.appendChild(likeBtn);
       }
@@ -200,7 +263,13 @@ async function loadReceivedRecommendations() {
 
     data.forEach((rec) => {
       const li = document.createElement("li");
-      li.innerHTML = `<a href="${rec.url}" target="_blank" rel="noopener">${rec.name}</a> — ${rec.artist} <span class="listeners">envoyé par ${rec.fromUsername}</span>`;
+      li.innerHTML = `
+        <div class="track-row-main">
+          ${trackThumbHTML(rec, "sm")}
+          <span><a href="${rec.url}" target="_blank" rel="noopener">${rec.name}</a> — ${rec.artist}</span>
+        </div>
+        <span class="listeners">envoyé par ${rec.fromUsername}</span>
+      `;
       recommendationsList.appendChild(li);
     });
   } catch (err) {
@@ -284,6 +353,7 @@ logoutBtn.addEventListener("click", () => {
   myPlaylistsList.innerHTML = "";
   otherPlaylistsList.innerHTML = "";
   recommendationsList.innerHTML = "";
+  allUsersList.innerHTML = "";
   recommendationsBadge.classList.add("hidden");
   searchActions.classList.add("hidden");
   currentGenre = null;
@@ -318,8 +388,16 @@ searchForm.addEventListener("submit", async (e) => {
 
     data.forEach((track) => {
       const li = document.createElement("li");
+      li.className = "track-card";
       const listenersText = track.listeners ? `<span class="listeners">${track.listeners} auditeurs</span>` : "";
-      li.innerHTML = `<a href="${track.url}" target="_blank" rel="noopener">${track.name}</a> — ${track.artist} ${listenersText}`;
+      li.innerHTML = `
+        ${trackThumbHTML(track, "lg")}
+        <div class="track-card-body">
+          <a href="${track.url}" target="_blank" rel="noopener">${track.name}</a>
+          <span class="track-artist">${track.artist}</span>
+          ${listenersText}
+        </div>
+      `;
 
       // Petit formulaire "Recommander" attaché à chaque résultat de recherche,
       // pour envoyer ce morceau précis à n'importe quel username existant.
@@ -345,6 +423,7 @@ searchForm.addEventListener("submit", async (e) => {
               name: track.name,
               artist: track.artist,
               url: track.url,
+              image: track.image,
             }),
           });
           const recData = await recResponse.json();

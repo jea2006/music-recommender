@@ -6,8 +6,8 @@ const recommendationsService = require("../services/recommendations");
 // Envoie une recommandation de morceau à un autre utilisateur (par username).
 router.post("/", helper.verifyToken, async (req, res, next) => {
   try {
-    const { toUsername, name, artist, url } = req.body;
-    await recommendationsService.sendRecommendation(req.user.id, toUsername, { name, artist, url });
+    const { toUsername, name, artist, url, image } = req.body;
+    await recommendationsService.sendRecommendation(req.user.id, toUsername, { name, artist, url, image });
     res.json({ message: "Recommandation envoyée." });
   } catch (err) {
     next(err);

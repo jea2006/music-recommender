@@ -22,7 +22,7 @@ music-recommender/
 ├── dbCreate.js                    # Script de migration : crée la base de données
 ├── tableCreate.js                  # Script de migration : crée les tables (users, playlists, playlist_tracks, track_likes, recommendations)
 ├── routes/
-│   ├── users.js                  # POST /users/register, POST /users/login
+│   ├── users.js                  # POST /users/register, POST /users/login, GET /users (annuaire)
 │   ├── music.js                   # GET /music/search (protégée par JWT)
 │   ├── playlists.js                # CRUD playlists + likes (protégée par JWT)
 │   └── recommendations.js           # Envoi/réception de recommandations (protégée par JWT)
@@ -84,9 +84,9 @@ Le serveur démarre sur le port défini par `PORT` (par défaut `http://localhos
 ## Fonctionnement
 
 1. L'utilisateur arrive sur un écran d'onboarding, puis s'inscrit (`POST /users/register`) et se connecte (`POST /users/login`), ce qui renvoie un token JWT stocké côté client dans `localStorage`.
-2. Dans l'onglet **Rechercher**, l'utilisateur choisit un genre musical (Rock, Jazz, Pop, Hip-hop, Electronic, Classical, Reggae). Le front appelle `GET /music/search?genre=...` ; le backend interroge Last.fm avec la clé API (gardée côté serveur) et renvoie 20 morceaux tirés au hasard parmi les 200 les plus populaires du genre.
+2. Dans l'onglet **Rechercher**, l'utilisateur choisit un genre musical (Rock, Jazz, Pop, Hip-hop, Electronic, Classical, Reggae). Le front appelle `GET /music/search?genre=...` ; le backend interroge Last.fm avec la clé API (gardée côté serveur) et renvoie 20 morceaux tirés au hasard parmi les 200 les plus populaires du genre, affichés en grille. Chaque morceau affiche sa pochette Last.fm si elle existe, sinon un visuel généré (Last.fm ne fournit quasiment plus de vraies pochettes depuis 2019).
 3. Depuis un résultat de recherche, l'utilisateur peut **enregistrer la recherche comme playlist** (`POST /playlists`) ou **recommander un morceau** à un autre utilisateur par son pseudo (`POST /recommendations`).
 4. Dans l'onglet **Mes playlists**, l'utilisateur gère ses playlists : ajout/suppression manuelle de morceaux.
-5. Dans l'onglet **Découvrir**, l'utilisateur consulte les playlists d'un autre utilisateur (par pseudo) et peut liker/déliker chacun de ses morceaux.
+5. Dans l'onglet **Découvrir**, l'utilisateur parcourt un annuaire de tous les autres utilisateurs (`GET /users`) ou recherche un pseudo précis, consulte ses playlists et peut liker/déliker chacun de ses morceaux (icône cœur).
 6. Dans l'onglet **Reçues**, l'utilisateur voit le fil des recommandations que d'autres utilisateurs lui ont envoyées.
 7. La page **Compte** (accessible via l'avatar) affiche le profil et permet de se déconnecter.

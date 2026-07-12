@@ -58,7 +58,18 @@ async function login(username, password) {
   return { token };
 }
 
+// Liste les pseudos des autres utilisateurs (annuaire), pour permettre de
+// parcourir la plateforme sans connaître un username à l'avance.
+async function listUsernames(excludeUserId) {
+  const rows = helper.emptyOrRows(
+    await db.query("SELECT username FROM users WHERE id != ? ORDER BY username ASC", [excludeUserId])
+  );
+
+  return rows.map((row) => row.username);
+}
+
 module.exports = {
   register,
   login,
+  listUsernames,
 };

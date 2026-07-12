@@ -29,7 +29,7 @@ async function getTracksForPlaylists(playlistIds, viewerId) {
   const placeholders = playlistIds.map(() => "?").join(", ");
 
   return db.query(
-    `SELECT pt.id, pt.playlist_id, pt.name, pt.artist, pt.url, pt.listeners, pt.added_at,
+    `SELECT pt.id, pt.playlist_id, pt.name, pt.artist, pt.url, pt.listeners, pt.image, pt.added_at,
             COUNT(tl.id) AS likesCount,
             MAX(CASE WHEN tl.user_id = ? THEN 1 ELSE 0 END) AS likedByMe
      FROM playlist_tracks pt
@@ -70,8 +70,8 @@ async function createPlaylist(userId, genre, name) {
 
   for (const track of tracks) {
     await db.query(
-      "INSERT INTO playlist_tracks (playlist_id, name, artist, url, listeners) VALUES (?, ?, ?, ?, ?)",
-      [playlistId, track.name, track.artist, track.url, track.listeners]
+      "INSERT INTO playlist_tracks (playlist_id, name, artist, url, listeners, image) VALUES (?, ?, ?, ?, ?, ?)",
+      [playlistId, track.name, track.artist, track.url, track.listeners, track.image]
     );
   }
 
@@ -122,8 +122,8 @@ async function addTrackToPlaylist(userId, playlistId, track) {
   await assertOwnsPlaylist(userId, playlistId);
 
   await db.query(
-    "INSERT INTO playlist_tracks (playlist_id, name, artist, url, listeners) VALUES (?, ?, ?, ?, ?)",
-    [playlistId, track.name, track.artist, track.url || null, track.listeners || null]
+    "INSERT INTO playlist_tracks (playlist_id, name, artist, url, listeners, image) VALUES (?, ?, ?, ?, ?, ?)",
+    [playlistId, track.name, track.artist, track.url || null, track.listeners || null, track.image || null]
   );
 
   return listOwnPlaylists(userId, playlistId);

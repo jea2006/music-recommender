@@ -7,6 +7,30 @@ const RESULT_COUNT = 20;
 // pool large, on retomberait toujours sur les mêmes morceaux en tête de liste).
 const POOL_SIZE = 200;
 
+// Last.fm ne fournit quasiment plus de vraies pochettes depuis 2019 : la
+// plupart des morceaux renvoient cette icône générique grise plutôt qu'une
+// absence d'image. On la filtre pour laisser le front afficher son propre
+// visuel de remplacement à la place.
+const GENERIC_PLACEHOLDER_HASH = "2a96cbd8b46e442fc41c2b86b821562f";
+const IMAGE_SIZE_PREFERENCE = ["extralarge", "large", "medium", "small"];
+
+// Extrait la meilleure pochette disponible dans le tableau "image" de Last.fm
+// (plusieurs tailles), ou null si absente / générique.
+function extractImage(track) {
+  const images = Array.isArray(track.image) ? track.image : [];
+
+  for (const size of IMAGE_SIZE_PREFERENCE) {
+    const match = images.find((img) => img.size === size);
+    const url = match && match["#text"];
+
+    if (url && !url.includes(GENERIC_PLACEHOLDER_HASH)) {
+      return url;
+    }
+  }
+
+  return null;
+}
+
 // Mélange un tableau (Fisher-Yates) sans modifier l'original.
 function shuffle(array) {
   const result = [...array];
@@ -51,6 +75,7 @@ async function getTracksByGenre(genre) {
       artist: track.artist ? track.artist.name : null,
       url: track.url,
       listeners: track.listeners ? Number(track.listeners) : null,
+      image: extractImage(track),
     }));
 }
 
