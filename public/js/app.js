@@ -1,15 +1,14 @@
 const registerForm = document.getElementById("register-form");
 const loginForm = document.getElementById("login-form");
-const authSection = document.getElementById("auth-section");
-const appSection = document.getElementById("app-section");
-const userStatus = document.getElementById("user-status");
-const logoutBtn = document.getElementById("logout-btn");
+const registerMessage = document.getElementById("register-message");
+const loginMessage = document.getElementById("login-message");
+
+const onboardingStartBtn = document.getElementById("onboarding-start-btn");
+
 const searchForm = document.getElementById("search-form");
 const genreSelect = document.getElementById("genre-select");
 const resultsList = document.getElementById("results-list");
 const searchMessage = document.getElementById("search-message");
-const registerMessage = document.getElementById("register-message");
-const loginMessage = document.getElementById("login-message");
 
 const searchActions = document.getElementById("search-actions");
 const savePlaylistBtn = document.getElementById("save-playlist-btn");
@@ -23,21 +22,47 @@ const otherPlaylistsList = document.getElementById("other-playlists-list");
 const refreshRecommendationsBtn = document.getElementById("refresh-recommendations-btn");
 const recommendationsMessage = document.getElementById("recommendations-message");
 const recommendationsList = document.getElementById("recommendations-list");
+const recommendationsBadge = document.getElementById("recommendations-badge");
+
+const tabBtns = document.querySelectorAll(".tab-btn");
+const tabPanels = {
+  search: document.getElementById("tab-search"),
+  "my-playlists": document.getElementById("tab-my-playlists"),
+  discover: document.getElementById("tab-discover"),
+  recommendations: document.getElementById("tab-recommendations"),
+};
+
+const accountNavBtn = document.getElementById("account-nav-btn");
+const avatarInitial = document.getElementById("avatar-initial");
+const accountBackBtn = document.getElementById("account-back-btn");
+const accountUsername = document.getElementById("account-username");
+const accountAvatarLarge = document.getElementById("account-avatar-large");
+const logoutBtn = document.getElementById("logout-btn");
+
+const screens = {
+  onboarding: document.getElementById("onboarding-screen"),
+  auth: document.getElementById("auth-screen"),
+  app: document.getElementById("app-screen"),
+  account: document.getElementById("account-screen"),
+};
 
 let currentGenre = null;
 let lastViewedUsername = null;
 
-function showApp(username) {
-  authSection.classList.add("hidden");
-  appSection.classList.remove("hidden");
-  userStatus.textContent = `Connecté en tant que ${username}`;
-  loadMyPlaylists();
-  loadReceivedRecommendations();
+// Bascule entre les 4 écrans de l'app (onboarding, auth, app, compte) :
+// un seul est visible à la fois.
+function showScreen(name) {
+  Object.entries(screens).forEach(([key, el]) => {
+    el.classList.toggle("hidden", key !== name);
+  });
 }
 
-function showAuth() {
-  authSection.classList.remove("hidden");
-  appSection.classList.add("hidden");
+// Active l'onglet demandé dans l'écran principal (un seul panneau visible).
+function showTab(name) {
+  tabBtns.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === name));
+  Object.entries(tabPanels).forEach(([key, panel]) => {
+    panel.classList.toggle("hidden", key !== name);
+  });
 }
 
 function getToken() {
@@ -54,6 +79,18 @@ function authFetch(url, options = {}) {
       Authorization: `Bearer ${getToken()}`,
     },
   });
+}
+
+function showApp(username) {
+  const initial = username.charAt(0).toUpperCase();
+  avatarInitial.textContent = initial;
+  accountAvatarLarge.textContent = initial;
+  accountUsername.textContent = username;
+
+  showScreen("app");
+  showTab("search");
+  loadMyPlaylists();
+  loadReceivedRecommendations();
 }
 
 // Construit une carte de playlist avec ses morceaux. `options.showLike` affiche
@@ -155,7 +192,10 @@ async function loadReceivedRecommendations() {
 
     if (data.length === 0) {
       recommendationsMessage.textContent = "Aucune recommandation reçue pour l'instant.";
-      return;
+      recommendationsBadge.classList.add("hidden");
+    } else {
+      recommendationsBadge.textContent = String(data.length);
+      recommendationsBadge.classList.remove("hidden");
     }
 
     data.forEach((rec) => {
@@ -228,6 +268,15 @@ loginForm.addEventListener("submit", async (e) => {
   }
 });
 
+onboardingStartBtn.addEventListener("click", () => showScreen("auth"));
+
+accountNavBtn.addEventListener("click", () => showScreen("account"));
+accountBackBtn.addEventListener("click", () => showScreen("app"));
+
+tabBtns.forEach((btn) => {
+  btn.addEventListener("click", () => showTab(btn.dataset.tab));
+});
+
 logoutBtn.addEventListener("click", () => {
   localStorage.removeItem("token");
   localStorage.removeItem("username");
@@ -235,10 +284,11 @@ logoutBtn.addEventListener("click", () => {
   myPlaylistsList.innerHTML = "";
   otherPlaylistsList.innerHTML = "";
   recommendationsList.innerHTML = "";
+  recommendationsBadge.classList.add("hidden");
   searchActions.classList.add("hidden");
   currentGenre = null;
   lastViewedUsername = null;
-  showAuth();
+  showScreen("onboarding");
 });
 
 searchForm.addEventListener("submit", async (e) => {
@@ -277,7 +327,7 @@ searchForm.addEventListener("submit", async (e) => {
       recommendForm.className = "recommend-form";
       recommendForm.innerHTML = `
         <input type="text" placeholder="Nom d'utilisateur" required />
-        <button type="submit">Recommander</button>
+        <button type="submit" class="btn-secondary">Recommander</button>
         <span class="message"></span>
       `;
       recommendForm.addEventListener("submit", async (recEvent) => {
@@ -389,4 +439,6 @@ const existingToken = getToken();
 const existingUsername = localStorage.getItem("username");
 if (existingToken && existingUsername) {
   showApp(existingUsername);
+} else {
+  showScreen("onboarding");
 }

@@ -4,91 +4,152 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Music Recommender</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/style.css" />
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <h1>Music Recommender</h1>
-    </div>
-  </header>
 
-  <main>
-    <section id="auth-section">
+  <!-- Écran 1 : onboarding, affiché à chaque visite tant que non connecté -->
+  <section id="onboarding-screen" class="screen">
+    <div class="onboarding-hero">
+      <span class="badge-logo">🎧 Music Recommender</span>
+      <h1>Découvre ta prochaine chanson préférée</h1>
+      <p class="tagline">
+        Recherche par genre, construis tes playlists, et échange des
+        recommandations avec les autres utilisateurs.
+      </p>
+      <button id="onboarding-start-btn" type="button" class="btn-primary btn-large">
+        Commencer
+      </button>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <span class="feature-icon">🔍</span>
+        <h3>Recherche &amp; découvre</h3>
+        <p>Explore des morceaux par genre via Last.fm et regarde ce que les autres écoutent.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🎼</span>
+        <h3>Playlists</h3>
+        <p>Sauvegarde tes recherches en playlists, ajoute ou retire des morceaux à tout moment.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">💌</span>
+        <h3>Recommandations</h3>
+        <p>Like les morceaux des autres et envoie tes coups de cœur directement par pseudo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Écran 2 : inscription / connexion -->
+  <section id="auth-screen" class="screen hidden">
+    <div class="auth-wrapper">
+      <span class="badge-logo">🎧 Music Recommender</span>
       <div class="auth-forms">
-        <form id="register-form" class="auth-form">
+        <form id="register-form" class="auth-form card">
           <h2>Inscription</h2>
           <input type="text" id="register-username" placeholder="Nom d'utilisateur" required />
           <input type="password" id="register-password" placeholder="Mot de passe" required />
-          <button type="submit">S'inscrire</button>
+          <button type="submit" class="btn-primary">S'inscrire</button>
           <p class="message" id="register-message"></p>
         </form>
 
-        <form id="login-form" class="auth-form">
+        <form id="login-form" class="auth-form card">
           <h2>Connexion</h2>
           <input type="text" id="login-username" placeholder="Nom d'utilisateur" required />
           <input type="password" id="login-password" placeholder="Mot de passe" required />
-          <button type="submit">Se connecter</button>
+          <button type="submit" class="btn-primary">Se connecter</button>
           <p class="message" id="login-message"></p>
         </form>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section id="app-section" class="hidden">
-      <div class="user-bar">
-        <span id="user-status"></span>
-        <button id="logout-btn">Déconnexion</button>
+  <!-- Écran 3 : app principale, navigation par onglets -->
+  <section id="app-screen" class="screen hidden">
+    <header class="app-topbar">
+      <span class="badge-logo">🎧 Music Recommender</span>
+
+      <nav class="tab-bar">
+        <button type="button" class="tab-btn active" data-tab="search">Rechercher</button>
+        <button type="button" class="tab-btn" data-tab="my-playlists">Mes playlists</button>
+        <button type="button" class="tab-btn" data-tab="discover">Découvrir</button>
+        <button type="button" class="tab-btn" data-tab="recommendations">
+          Reçues <span class="badge-count hidden" id="recommendations-badge">0</span>
+        </button>
+      </nav>
+
+      <button type="button" id="account-nav-btn" class="avatar-btn" aria-label="Mon compte">
+        <span id="avatar-initial">?</span>
+      </button>
+    </header>
+
+    <main class="app-main">
+      <div class="tab-panel" id="tab-search">
+        <h2>Choisis un genre musical</h2>
+        <form id="search-form">
+          <select id="genre-select">
+            <option value="rock">Rock</option>
+            <option value="jazz">Jazz</option>
+            <option value="pop">Pop</option>
+            <option value="hip-hop">Hip-hop</option>
+            <option value="electronic">Electronic</option>
+            <option value="classical">Classical</option>
+            <option value="reggae">Reggae</option>
+          </select>
+          <button type="submit" class="btn-primary">Rechercher</button>
+        </form>
+
+        <p class="message" id="search-message"></p>
+
+        <div class="search-actions hidden" id="search-actions">
+          <button id="save-playlist-btn" type="button" class="btn-secondary">Enregistrer comme playlist</button>
+          <p class="message" id="save-playlist-message"></p>
+        </div>
+
+        <ul id="results-list" class="track-list"></ul>
       </div>
 
-      <h2>Choisis un genre musical</h2>
-      <form id="search-form">
-        <select id="genre-select">
-          <option value="rock">Rock</option>
-          <option value="jazz">Jazz</option>
-          <option value="pop">Pop</option>
-          <option value="hip-hop">Hip-hop</option>
-          <option value="electronic">Electronic</option>
-          <option value="classical">Classical</option>
-          <option value="reggae">Reggae</option>
-        </select>
-        <button type="submit">Rechercher</button>
-      </form>
-
-      <p class="message" id="search-message"></p>
-
-      <div class="search-actions hidden" id="search-actions">
-        <button id="save-playlist-btn" type="button">Enregistrer comme playlist</button>
-        <p class="message" id="save-playlist-message"></p>
+      <div class="tab-panel hidden" id="tab-my-playlists">
+        <h2>Mes playlists</h2>
+        <p class="message" id="my-playlists-message"></p>
+        <div id="my-playlists-list" class="playlists-list"></div>
       </div>
 
-      <ul id="results-list"></ul>
-
-      <hr />
-
-      <h2>Mes playlists</h2>
-      <p class="message" id="my-playlists-message"></p>
-      <div id="my-playlists-list" class="playlists-list"></div>
-
-      <hr />
-
-      <h2>Voir les playlists d'un utilisateur</h2>
-      <form id="view-playlists-form">
-        <input type="text" id="view-playlists-username" placeholder="Nom d'utilisateur" required />
-        <button type="submit">Voir</button>
-      </form>
-      <p class="message" id="view-playlists-message"></p>
-      <div id="other-playlists-list" class="playlists-list"></div>
-
-      <hr />
-
-      <div class="section-header">
-        <h2>Recommandations reçues</h2>
-        <button id="refresh-recommendations-btn" type="button">Actualiser</button>
+      <div class="tab-panel hidden" id="tab-discover">
+        <h2>Découvrir les playlists d'un utilisateur</h2>
+        <form id="view-playlists-form">
+          <input type="text" id="view-playlists-username" placeholder="Nom d'utilisateur" required />
+          <button type="submit" class="btn-primary">Voir</button>
+        </form>
+        <p class="message" id="view-playlists-message"></p>
+        <div id="other-playlists-list" class="playlists-list"></div>
       </div>
-      <p class="message" id="recommendations-message"></p>
-      <ul id="recommendations-list"></ul>
-    </section>
-  </main>
+
+      <div class="tab-panel hidden" id="tab-recommendations">
+        <div class="section-header">
+          <h2>Recommandations reçues</h2>
+          <button id="refresh-recommendations-btn" type="button" class="btn-secondary">Actualiser</button>
+        </div>
+        <p class="message" id="recommendations-message"></p>
+        <ul id="recommendations-list" class="track-list"></ul>
+      </div>
+    </main>
+  </section>
+
+  <!-- Écran 4 : compte -->
+  <section id="account-screen" class="screen hidden">
+    <div class="account-card card">
+      <button type="button" id="account-back-btn" class="btn-ghost back-btn">← Retour</button>
+      <div class="account-avatar-large" id="account-avatar-large">?</div>
+      <h2 id="account-username">—</h2>
+      <p class="account-subtitle">Membre de Music Recommender</p>
+      <button type="button" id="logout-btn" class="btn-danger">Déconnexion</button>
+    </div>
+  </section>
 
   <script src="/js/app.js"></script>
 </body>
